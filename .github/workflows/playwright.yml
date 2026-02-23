@@ -10,6 +10,11 @@ jobs:
   playwright-tests:
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        shardIndex: [1, 2, 3, 4]
+        shardTotal: [4]
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +28,9 @@ jobs:
       - name: Run Delta Tests
         if: github.event_name == 'pull_request'
         run: npx playwright test --only-changed=$GITHUB_BASE_REF
+
+      - name: Run Sharded Tests
+        run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
 
       - name: Run Full Suite
         if: github.event_name == 'push'
